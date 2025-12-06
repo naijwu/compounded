@@ -1,15 +1,13 @@
-import Image from "next/image";
-import { Story } from "@/components/story";
 import { Chart } from "@/components/chart";
+import { Story } from "@/components/story";
 
 export default function Home() {
   return (
-    <div className="max-w-3xl mx-5 py-10 md:mx-auto md:py-24 ">
-      <div className="flex flex-col gap-4">
-        <div className="select-none font-mono">w(t+x)</div>
+    <div className="relative min-h-screen">
+      <div className="relative max-w-3xl mx-5 md:mx-auto py-8 md:py-16 flex flex-col gap-4">
         <Story />
       </div>
-      <div className="flex flex-col gap-6 pt-6">
+      <div className="fixed inset-0 -z-10">
         <Chart />
       </div>
     </div>

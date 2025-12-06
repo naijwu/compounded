@@ -6,6 +6,8 @@ export type RiskProfile = {
 
 export type VehicleId = "sp500";
 
+export type ContributionFrequency = "daily" | "weekly" | "monthly" | "yearly";
+
 export type ProjectionPoint = {
   year: number;
   age: number;
@@ -25,4 +27,6 @@ export type ProjectionInput = {
   age: number;
   vehicleId: VehicleId;
   profile: RiskProfile;
+  contributionAmount: number;
+  contributionFrequency: ContributionFrequency;
 };
