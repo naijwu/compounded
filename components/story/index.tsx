@@ -34,21 +34,23 @@ export function Story() {
       : "No contributions";
 
   return (
-    <div className="relative flex gap-2 text-sm border border-foreground/10 rounded-[30px] p-1 justify-stretch bg-background/50 backdrop-blur-md">
-      <div className="flex flex-col justify-center rounded-[25px] py-1 px-4 hover:bg-foreground/5 transition-all">
+    <div className="relative flex gap-2 text-sm border border-foreground/5 rounded-[30px] p-1 justify-stretch bg-white">
+      <div className="flex flex-col justify-center items-center rounded-[25px] py-1 px-4 hover:bg-foreground/5 transition-all">
         <div className="text-xs text-neutral-500">Age</div>
         <input
           type="number"
+          className="text-center -mr-3.5"
           min={0}
           max={100}
           value={age}
           onChange={(e) => setAge(Number.parseInt(e.target.value || "0", 10))}
         />
       </div>
-      <div className="flex flex-col justify-center rounded-[25px] py-1 px-3 hover:bg-foreground/5 transition-all">
+      <div className="flex flex-col justify-center items-center rounded-[25px] py-1 px-3 hover:bg-foreground/5 transition-all">
         <div className="text-xs text-neutral-500">Principal</div>
         <input
           type="number"
+          className="text-center -mr-3.5"
           min={0}
           step={100}
           value={principal}
@@ -57,10 +59,10 @@ export function Story() {
           }
         />
       </div>
-      <div className="relative flex flex-col justify-center rounded-[25px] py-1 px-3 hover:bg-foreground/5 transition-all">
+      <div className="relative flex flex-col justify-center items-center rounded-[25px] py-1 px-3 hover:bg-foreground/5 transition-all">
         <button
           type="button"
-          className="flex flex-col text-left"
+          className="flex flex-col items-center text-left"
           onClick={() => setShowContribution((v) => !v)}
         >
           <div className="text-xs text-neutral-500">Contribution</div>
@@ -105,7 +107,7 @@ export function Story() {
           </div>
         ) : null}
       </div>
-      <div className="flex flex-col justify-center rounded-[25px] py-1 px-3 hover:bg-foreground/5 transition-all grow">
+      <div className="flex flex-col justify-center items-center rounded-[25px] py-1 px-3 hover:bg-foreground/5 transition-all">
         <div className="text-xs text-neutral-500">Investment</div>
         <select
           value={vehicle}

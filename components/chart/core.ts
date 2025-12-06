@@ -27,6 +27,7 @@ export class WealthChart {
   private baseAge = 0;
   private centerIndex = 0;
   private centerYear = 0;
+  private centerStep = 0;
   private xOffset = 0;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -50,6 +51,7 @@ export class WealthChart {
       this.points.length - 1,
     );
     this.computeOffset();
+    this.centerStep = this.computeStep();
     this.fitToVisible();
     this.clear();
     this.drawGridAndLabels();
@@ -105,6 +107,12 @@ export class WealthChart {
       this.margin.left +
       (this.centerYear / Math.max(this.maxYear, 1)) * this.innerW;
     this.xOffset = centerX - raw;
+  }
+
+  private computeStep() {
+    if (this.maxYear <= 0 || this.innerW <= 0) return 0;
+    const targetBars = Math.max(Math.floor(this.innerW / 3), 120);
+    return Math.max(this.maxYear / targetBars, 0.05);
   }
 
   private fitToVisible() {
@@ -204,9 +212,17 @@ export class WealthChart {
     const { ctx } = this;
     if (this.points.length < 2) return;
     const totalYears = this.maxYear;
-    const targetBars = Math.max(Math.floor(this.innerW / 3), 120);
-    const step = Math.max(totalYears / targetBars, 0.05);
-    const barWidth = Math.max(1, this.innerW / (targetBars * 3));
+    const step = this.centerStep || this.computeStep();
+    const targetBars = step > 0 ? Math.round(totalYears / step) : 0;
+    const barWidth =
+      targetBars > 0 ? Math.max(1, this.innerW / (targetBars * 3)) : 1;
+    const snappedCenter =
+      step > 0
+        ? Math.min(
+            Math.max(Math.round(this.centerYear / step) * step, 0),
+            totalYears,
+          )
+        : this.centerYear;
 
     for (let t = 0; t <= totalYears; t += step) {
       const p = this.sampleAtYear(t);
@@ -219,7 +235,7 @@ export class WealthChart {
       const yBottom = this.y(0);
       const yPrincipal = this.y(principal);
       const yTotal = this.y(value);
-      const isActive = this.centerYear >= t && this.centerYear < t + step;
+      const isActive = Math.abs(t - snappedCenter) < step * 0.5;
 
       ctx.fillStyle = isActive ? CHART_COLORS.barActive : CHART_COLORS.barBase;
       ctx.fillRect(x, yPrincipal, barWidth, yBottom - yPrincipal);
@@ -232,9 +248,18 @@ export class WealthChart {
 
   private drawHover(_index: number) {
     const { ctx } = this;
-    const p = this.sampleAtYear(this.centerYear);
+    const totalYears = this.maxYear;
+    const step = this.centerStep || this.computeStep();
+    const snappedCenter =
+      step > 0
+        ? Math.min(
+            Math.max(Math.round(this.centerYear / step) * step, 0),
+            totalYears,
+          )
+        : this.centerYear;
+    const p = this.sampleAtYear(snappedCenter);
     if (!p) return;
-    const x = this.x(this.centerYear);
+    const x = this.x(snappedCenter);
     const top = this.margin.top;
     const bottom = top + this.innerH;
     ctx.save();
