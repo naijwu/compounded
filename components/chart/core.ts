@@ -2,6 +2,16 @@ import type { ProjectionPoint, ProjectionResult } from "@/lib/store";
 
 type Margin = { top: number; right: number; bottom: number; left: number };
 
+const CHART_COLORS = {
+  axisText: "rgba(0,0,0,0.4)",
+  ciFill: "rgba(34,197,94,0.12)",
+  barBase: "rgba(15,23,42,0.12)",
+  barActive: "rgba(34,197,94,1)",
+  barInactive: "rgba(34,197,94,0.5)",
+  hoverLine: "rgba(15,23,42,0.1)",
+  hoverDot: "rgba(34,197,94,1)",
+} as const;
+
 export class WealthChart {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
@@ -143,7 +153,7 @@ export class WealthChart {
     const top = this.margin.top;
     const bottom = top + this.innerH;
     const right = left + this.innerW;
-    ctx.fillStyle = "rgba(0,0,0,0.4)";
+    ctx.fillStyle = CHART_COLORS.axisText;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     ctx.font = "11px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
@@ -178,7 +188,7 @@ export class WealthChart {
     const step = Math.max(totalYears / samples, 0.01);
     const bandWidth = this.innerW / Math.max(samples, 1);
 
-    ctx.fillStyle = "rgba(34,197,94,0.12)";
+    ctx.fillStyle = CHART_COLORS.ciFill;
     for (let t = 0; t <= totalYears; t += step) {
       const p = this.sampleAtYear(t);
       if (!p) continue;
@@ -211,9 +221,11 @@ export class WealthChart {
       const yTotal = this.y(value);
       const isActive = this.centerYear >= t && this.centerYear < t + step;
 
-      ctx.fillStyle = "rgba(15,23,42,0.12)";
+      ctx.fillStyle = isActive ? CHART_COLORS.barActive : CHART_COLORS.barBase;
       ctx.fillRect(x, yPrincipal, barWidth, yBottom - yPrincipal);
-      ctx.fillStyle = isActive ? "rgba(34,197,94,1)" : "rgba(34,197,94,0.5)";
+      ctx.fillStyle = isActive
+        ? CHART_COLORS.barActive
+        : CHART_COLORS.barInactive;
       ctx.fillRect(x, yTotal, barWidth, yPrincipal - yTotal);
     }
   }
@@ -227,13 +239,14 @@ export class WealthChart {
     const bottom = top + this.innerH;
     ctx.save();
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = "rgba(15,23,42,0.5)";
+    ctx.strokeStyle = CHART_COLORS.hoverLine;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, top);
     ctx.lineTo(x, bottom);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.fillStyle = CHART_COLORS.hoverDot;
     ctx.beginPath();
     const y = this.y(p.value);
     ctx.arc(x, y, 3, 0, Math.PI * 2);

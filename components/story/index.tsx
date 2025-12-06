@@ -34,7 +34,7 @@ export function Story() {
       : "No contributions";
 
   return (
-    <div className="relative flex gap-2 text-sm border border-foreground/10 rounded-[30px] p-1 justify-stretch bg-background/20 backdrop-blur-md">
+    <div className="relative flex gap-2 text-sm border border-foreground/10 rounded-[30px] p-1 justify-stretch bg-background/50 backdrop-blur-md">
       <div className="flex flex-col justify-center rounded-[25px] py-1 px-4 hover:bg-foreground/5 transition-all">
         <div className="text-xs text-neutral-500">Age</div>
         <input

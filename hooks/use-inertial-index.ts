@@ -1,8 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-export function useInertialIndex(length: number) {
+export function useInertialIndex(
+  length: number,
+): [number, (delta: number) => void] {
   const [value, setValue] = useState(0);
   const position = useRef(0);
+
+  const applyDelta = useCallback(
+    (delta: number) => {
+      if (length <= 0) return;
+      const maxIndex = Math.max(length - 1, 0);
+      position.current += delta;
+      if (position.current < 0) position.current = 0;
+      else if (position.current > maxIndex) position.current = maxIndex;
+      setValue(position.current);
+    },
+    [length],
+  );
 
   useEffect(() => {
     const maxIndex = Math.max(length - 1, 0);
@@ -12,20 +26,15 @@ export function useInertialIndex(length: number) {
 
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
-      if (length <= 0) return;
-      const maxIndex = Math.max(length - 1, 0);
       const delta = e.deltaY / 100;
-      position.current += delta;
-      if (position.current < 0) position.current = 0;
-      else if (position.current > maxIndex) position.current = maxIndex;
-      setValue(position.current);
+      applyDelta(delta);
     };
 
     window.addEventListener("wheel", onWheel, { passive: true });
     return () => {
       window.removeEventListener("wheel", onWheel);
     };
-  }, [length]);
+  }, [applyDelta]);
 
-  return value;
+  return [value, applyDelta];
 }

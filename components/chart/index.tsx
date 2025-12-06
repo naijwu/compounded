@@ -10,10 +10,12 @@ import { formatAgeYears, formatWealth } from "@/lib/format";
 export function Chart() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<WealthChart | null>(null);
-  const { projection, age } = useStore();
+  const { projection, age, principal } = useStore();
   const lastPoint = projection.points[projection.points.length - 1];
   const maxYear = lastPoint?.year ?? 0;
-  const centerYear = useInertialIndex((maxYear || 0) + 1);
+  const [centerYear, applyYearDelta] = useInertialIndex((maxYear || 0) + 1);
+  const dragActive = useRef(false);
+  const lastX = useRef(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -28,41 +30,63 @@ export function Chart() {
   const activeYear = Math.min(Math.max(centerYear, 0), maxYear);
   const activePoint = samplePointAtYear(projection.points, activeYear);
 
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    dragActive.current = true;
+    lastX.current = e.clientX;
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragActive.current) return;
+    const dx = e.clientX - lastX.current;
+    lastX.current = e.clientX;
+    const pixelsPerYear = 100;
+    const deltaYears = -dx / pixelsPerYear;
+    applyYearDelta(deltaYears);
+  };
+
+  const endDrag = () => {
+    dragActive.current = false;
+  };
+
   return (
-    <div className="h-full w-full relative">
+    <div
+      className="h-full w-full relative"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerLeave={endDrag}
+    >
       <canvas ref={canvasRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between py-6">
-        <Summary />
-        <CenterPanel point={activePoint} />
+      <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+        <CenterIndicator point={activePoint} principal={principal} />
       </div>
     </div>
   );
 }
 
-function Summary() {
-  const { projection, principal } = useStore();
-  const last = projection.points[projection.points.length - 1];
-  if (!last) return null;
-  const multiple = principal ? last.value / principal : 0;
-
-  return (
-    <div className="w-full text-xs text-black/60 flex gap-3 justify-center">
-      <div>final value ≈ ${formatWealth(last.value)}</div>
-      <span>{multiple ? `(${multiple.toFixed(1)}× principal)` : null}</span>
-    </div>
-  );
-}
-
-function CenterPanel({ point }: { point: ProjectionPoint | null }) {
+function CenterIndicator({
+  point,
+  principal,
+}: {
+  point: ProjectionPoint | null;
+  principal: number;
+}) {
   if (!point) return null;
   const rangeLo = point.ciLower;
   const rangeHi = point.ciUpper;
+  const multiple = principal ? point.value / principal : 0;
 
   return (
-    <div className="w-full flex justify-center text-sm">
-      <div className="rounded-full bg-white/80 px-4 py-1 shadow-sm text-black/80">
-        {formatAgeYears(point.age)} · ${formatWealth(point.value)} ($
-        {formatWealth(rangeLo)} &mdash; ${formatWealth(rangeHi)})
+    <div className="rounded-full text-xs sm:text-sm text-black/80 flex flex-col items-center gap-1">
+      <div className="text-black/70 pb-10">{formatAgeYears(point.age)}</div>
+      <div className="flex flex-col items-center pt-5">
+        <div className="font-medium">
+          ${formatWealth(point.value)}
+          {multiple ? ` (${multiple.toFixed(1)}×)` : ""}
+        </div>
+        <div className="text-[11px] text-black/60">
+          95% CI: ${formatWealth(rangeLo)} &mdash; ${formatWealth(rangeHi)}
+        </div>
       </div>
     </div>
   );

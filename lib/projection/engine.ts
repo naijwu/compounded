@@ -1,6 +1,6 @@
 import type { ProjectionInput, ProjectionResult } from "../types";
 
-const RETIREMENT_AGE = 65;
+const MAX_AGE = 100;
 const Z_95 = 1.96;
 const STEPS_PER_YEAR = 12;
 
@@ -12,7 +12,7 @@ export class LognormalProjectionEngine implements ProjectionEngine {
   project(input: ProjectionInput): ProjectionResult {
     const startPrincipal = Math.max(0, input.principal);
     const startAge = Math.max(0, input.age);
-    const horizon = Math.max(1, RETIREMENT_AGE - startAge);
+    const horizon = Math.max(1, MAX_AGE - startAge);
     const { meanReturn, volatility } = input.profile;
     const amount = Math.max(0, input.contributionAmount || 0);
     const freq = input.contributionFrequency;
